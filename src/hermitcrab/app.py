@@ -14,7 +14,7 @@ from pathlib import Path
 from hermitcrab.actor.agent import Actor
 from hermitcrab.config import Config, ConfigError
 from hermitcrab.env.base import Environment, Task, Tool
-from hermitcrab.env.pyfunc import PyFuncEnvironment
+from hermitcrab.env.pyfunc import SUITES, PyFuncEnvironment
 from hermitcrab.env.replay import ReplayEnvironment
 from hermitcrab.gate import Auditor, Evaluator, Gate, SeedLedger
 from hermitcrab.loops.online import OnlineLoop
@@ -87,7 +87,9 @@ class App:
     def _environment(self) -> Environment:
         settings = self.config.env
         if settings.kind == "pyfunc":
-            return PyFuncEnvironment(hidden_cases=settings.hidden_cases, timeout=settings.timeout)
+            return PyFuncEnvironment(
+                SUITES[settings.suite], hidden_cases=settings.hidden_cases, timeout=settings.timeout
+            )
         judge_spec = self.config.models.judge
         judge = self._model("judge", judge_spec) if judge_spec else None
         try:

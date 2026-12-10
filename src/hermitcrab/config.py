@@ -42,6 +42,7 @@ ENV_KINDS = ("pyfunc", "replay")
 @dataclass(frozen=True, slots=True)
 class EnvSettings:
     kind: str = "pyfunc"
+    suite: str = "basic"  # pyfunc: "basic" or "hard"
     hidden_cases: int = 10  # pyfunc
     timeout: float = 10.0  # pyfunc
     cases: str = "replay/cases.jsonl"  # replay, relative to the workspace
@@ -49,6 +50,8 @@ class EnvSettings:
     def __post_init__(self) -> None:
         if self.kind not in ENV_KINDS:
             raise ValueError(f"kind must be one of {ENV_KINDS}, got {self.kind!r}")
+        if self.suite not in ("basic", "hard"):
+            raise ValueError(f"suite must be 'basic' or 'hard', got {self.suite!r}")
 
 
 @dataclass(frozen=True, slots=True)
@@ -161,6 +164,7 @@ max_tool_calls = 4
 
 [env]
 kind = "pyfunc"               # "pyfunc" (generated tasks) or "replay" (cases from past sessions)
+suite = "basic"               # pyfunc: "basic" or "hard" (semver, csv, expr, roman, dates)
 hidden_cases = 10
 timeout = 10.0
 cases = "replay/cases.jsonl"  # replay only: add cases with `crab replay add`
